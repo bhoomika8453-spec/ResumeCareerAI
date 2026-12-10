@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block public_content %}
+<div class="auth-page">
+    <div class="auth-left">
+        <div class="auth-brand">
+            <div class="brand-icon"><i class="bi bi-cpu-fill"></i></div>
+            <span class="brand-text">ResumeCareer<span class="brand-accent">AI</span></span>
+        </div>
+        <h2 class="auth-left-title">Start Your AI-Powered Career Journey</h2>
+        <p class="auth-left-sub">Join thousands of job seekers and recruiters using intelligent resume screening.</p>
+        <div class="auth-features">
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-robot"></i></div>
+                <div>
+                    <div class="auth-feature-title">Instant ATS Scoring</div>
+                    <div class="auth-feature-desc">Know your resume score in seconds</div>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-bullseye"></i></div>
+                <div>
+                    <div class="auth-feature-title">Job Match Analysis</div>
+                    <div class="auth-feature-desc">TF-IDF powered cosine similarity</div>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-map"></i></div>
+                <div>
+                    <div class="auth-feature-title">Learning Roadmap</div>
+                    <div class="auth-feature-desc">Close skill gaps with guided paths</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <h1 class="auth-title">Create Your Account</h1>
+                <p class="auth-subtitle">It's free — no credit card required</p>
+            </div>
+
+            <div id="regAlert" class="auth-alert" style="display:none;"></div>
+
+            <form id="registerForm" novalidate>
+
+                <div class="rca-form-group">
+                    <label class="rca-label">Full Name <span class="required">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-person input-icon"></i>
+                        <input type="text" id="regName" class="rca-input" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-error" id="nameErr" style="display:none;"><i class="bi bi-exclamation-circle"></i> <span></span></div>
+                </div>
+
+                <div class="rca-form-group">
+                    <label class="rca-label">Email Address <span class="required">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-envelope input-icon"></i>
+                        <input type="email" id="regEmail" class="rca-input" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-error" id="emailErr" style="display:none;"><i class="bi bi-exclamation-circle"></i> <span></span></div>
+                </div>
+
+                <div class="rca-form-group">
+                    <label class="rca-label">Password <span class="required">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input type="password" id="regPassword" class="rca-input" placeholder="Minimum 6 characters" required>
+                        <button type="button" class="input-eye-btn" onclick="togglePass('regPassword', this)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-error" id="passErr" style="display:none;"><i class="bi bi-exclamation-circle"></i> <span></span></div>
+                </div>
+
+                <div class="rca-form-group">
+                    <label class="rca-label">Confirm Password <span class="required">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <input type="password" id="regConfirm" class="rca-input" placeholder="Re-enter your password" required>
+                        <button type="button" class="input-eye-btn" onclick="togglePass('regConfirm', this)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-error" id="confirmErr" style="display:none;"><i class="bi bi-exclamation-circle"></i> <span></span></div>
+                </div>
+
+                <div class="rca-form-group">
+                    <label class="rca-label">I am registering as <span class="required">*</span></label>
+                    <div class="role-selector">
+                        <label class="role-option" id="roleSeeker">
+                            <input type="radio" name="role" value="job_seeker" required>
+                            <div class="role-option-inner">
+                                <i class="bi bi-person-badge"></i>
+                                <span class="role-option-title">Job Seeker</span>
+                                <span class="role-option-desc">Upload resume, get scores &amp; apply to jobs</span>
+                            </div>
+                        </label>
+                        <label class="role-option" id="roleRecruiter">
+                            <input type="radio" name="role" value="recruiter" required>
+                            <div class="role-option-inner">
+                                <i class="bi bi-briefcase"></i>
+                                <span class="role-option-title">HR Recruiter</span>
+                                <span class="role-option-desc">Post jobs, screen &amp; rank candidates</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="form-error" id="roleErr" style="display:none;"><i class="bi bi-exclamation-circle"></i> <span></span></div>
+                </div>
+
+                <button type="submit" class="btn-auth-submit" id="registerBtn">
+                    <i class="bi bi-person-plus-fill"></i> Create Account
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="/login/job-seeker">Sign in as Job Seeker</a> or
+                <a href="/login/recruiter">Sign in as Recruiter</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePass(id, btn) {
+    const input = document.getElementById(id);
+    const icon  = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+}
+
+// Role card highlight
+document.querySelectorAll('.role-option input').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.role-option').forEach(el => el.classList.remove('selected'));
+        this.closest('.role-option').classList.add('selected');
+    });
+});
+
+function showErr(id, msg) {
+    const el = document.getElementById(id);
+    el.style.display = 'flex';
+    el.querySelector('span').textContent = msg;
+}
+function clearErr(id) {
+    document.getElementById(id).style.display = 'none';
+}
+
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const name     = document.getElementById('regName').value.trim();
+    const email    = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const confirm  = document.getElementById('regConfirm').value;
+    const roleEl   = document.querySelector('input[name="role"]:checked');
+    const alert    = document.getElementById('regAlert');
+    const btn      = document.getElementById('registerBtn');
+
+    // Clear previous errors
+    ['nameErr','emailErr','passErr','confirmErr','roleErr'].forEach(clearErr);
+    alert.style.display = 'none';
+
+    // Client-side validation
+    let valid = true;
+    if (!name)                          { showErr('nameErr', 'Full name is required'); valid = false; }
+    if (!email || !email.includes('@')) { showErr('emailErr', 'Valid email is required'); valid = false; }
+    if (password.length < 6)           { showErr('passErr', 'Password must be at least 6 characters'); valid = false; }
+    if (password !== confirm)          { showErr('confirmErr', 'Passwords do not match'); valid = false; }
+    if (!roleEl)                       { showErr('roleErr', 'Please select your role'); valid = false; }
+    if (!valid) return;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Creating account...';
+
+    try {
+        const res  = await fetch('/register-session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                full_name:        name,
+                email:            email,
+                password:         password,
+                confirm_password: confirm,
+                role:             roleEl.value
+            })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            alert.style.display = 'block';
+            alert.className = 'auth-alert auth-alert-success';
+            alert.innerHTML = '<i class="bi bi-check-circle-fill"></i> ' + data.message + ' Redirecting to login...';
+            setTimeout(() => window.location.href = data.redirect_url, 1200);
+        } else {
+            alert.style.display = 'block';
+            alert.className = 'auth-alert auth-alert-danger';
+            alert.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> ' + data.message;
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-person-plus-fill"></i> Create Account';
+        }
+    } catch(err) {
+        alert.style.display = 'block';
+        alert.className = 'auth-alert auth-alert-danger';
+        alert.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> Connection error. Please try again.';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-person-plus-fill"></i> Create Account';
+    }
+});
+</script>
+{% endblock %}

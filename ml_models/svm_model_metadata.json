@@ -1,0 +1,104 @@
+{
+  "pipeline_version": "1.0",
+  "algorithm": "LinearSVC + TF-IDF (scikit-learn)",
+  "dataset_source": "updatedResumeDataSet.csv",
+  "dataset_mtime": 1796915510.8407798,
+  "trained_at": "2026-12-10T15:11:52.534378+00:00",
+  "total_usable_samples": 217,
+  "skipped_unmapped": 745,
+  "skipped_empty": 0,
+  "train_samples": 173,
+  "test_samples": 44,
+  "test_size": 0.2,
+  "categories": [
+    "Data Scientist",
+    "Java Developer",
+    "Python Developer",
+    "Web Developer"
+  ],
+  "missing_categories": [
+    "Machine Learning Engineer"
+  ],
+  "category_counts": {
+    "Data Scientist": 40,
+    "Web Developer": 45,
+    "Java Developer": 84,
+    "Python Developer": 48
+  },
+  "imbalance_ratio": 2.1,
+  "warnings": [
+    "Missing target categories in dataset: Machine Learning Engineer"
+  ],
+  "metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0
+  },
+  "confusion_matrix": [
+    [
+      8,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      17,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      9
+    ]
+  ],
+  "classification_report": {
+    "Data Scientist": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 8.0
+    },
+    "Java Developer": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 17.0
+    },
+    "Python Developer": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 10.0
+    },
+    "Web Developer": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 9.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 44.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 44.0
+    }
+  },
+  "classification_report_text": "                  precision    recall  f1-score   support\n\n  Data Scientist       1.00      1.00      1.00         8\n  Java Developer       1.00      1.00      1.00        17\nPython Developer       1.00      1.00      1.00        10\n   Web Developer       1.00      1.00      1.00         9\n\n        accuracy                           1.00        44\n       macro avg       1.00      1.00      1.00        44\n    weighted avg       1.00      1.00      1.00        44\n"
+}

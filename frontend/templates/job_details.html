@@ -1,0 +1,617 @@
+{% extends "base.html" %}
+
+{% block title %}Job Details{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <a href="/jobs" class="btn btn-outline-secondary mb-4">
+        ← Back to Browse Jobs
+    </a>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold">{{ job.job_title }}</h2>
+
+            <h5 class="text-primary mt-2">
+                {{ job.company_name }}
+            </h5>
+
+            <p class="text-muted mt-3">
+                <strong>Job Location:</strong>
+                {{ job.location or "Location not specified" }}
+            </p>
+
+            <hr>
+
+            <h5 class="fw-bold">Job Overview</h5>
+
+            <p style="white-space: pre-line; line-height: 1.8;">
+                {{ (job.job_description or "")[:400] }}
+                {% if (job.job_description or "")|length > 400 %}...{% endif %}
+            </p>
+
+            <hr>
+
+            <h5 class="fw-bold">Full Job Description</h5>
+
+            <p style="white-space: pre-line; line-height: 1.8;">
+                {{ job.job_description or "Description not available." }}
+            </p>
+
+            <hr>
+
+            <h5 class="fw-bold">Required Skills</h5>
+
+            <div class="d-flex flex-wrap gap-2">
+                {% for skill in (job.required_skills or "").split(",") %}
+                    {% if skill.strip() %}
+                        <span class="badge bg-light text-dark border p-2">
+                            {{ skill.strip() }}
+                        </span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <hr>
+
+            <h5 class="fw-bold">Company Office Location</h5>
+
+            <p class="text-muted">
+                {{ job.office_address or job.location or "Location not available" }}
+            </p>
+
+            <div
+                id="jobMap"
+                data-address="{{ (job.office_address or job.location or '')|e }}"
+                style="height:350px; width:100%; border-radius:12px;">
+            </div>
+
+            <div id="mapMessage" class="text-muted mt-2"></div>
+
+            <hr>
+
+            <!-- RESUME MATCH SECTION -->
+
+            <h5 class="fw-bold">Check Your Resume Match</h5>
+
+            <p class="text-muted">
+                Upload your resume to check how well it matches this job before applying.
+            </p>
+
+            <form
+                id="applicationForm"
+                data-job-id="{{ job.id }}"
+                enctype="multipart/form-data">
+
+                <label for="resumeFile" class="form-label">
+                    Upload Your Resume
+                </label>
+
+                <input
+                    type="file"
+                    class="form-control mb-2"
+                    id="resumeFile"
+                    name="resume"
+                    accept=".pdf,.docx"
+                    required
+                >
+
+                <small class="text-muted">
+                    Accepted formats: PDF and DOCX
+                </small>
+
+                <div class="mt-3">
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        id="checkMatchButton">
+                        Check Resume Match
+                    </button>
+                </div>
+
+            </form>
+
+            <div id="matchMessage" class="mt-3"></div>
+
+            <!-- MATCH RESULT -->
+
+            <div id="matchResult"
+                 class="card border mt-4 p-3"
+                 style="display:none;">
+
+                <h5 class="fw-bold">Your Resume Match Result</h5>
+
+                <div class="text-center my-3">
+
+                    <h1 id="matchScore" class="fw-bold text-primary">
+                        0%
+                    </h1>
+
+                    <p class="text-muted">
+                        Resume and Job Description Match
+                    </p>
+
+                </div>
+
+                <div class="progress mb-4" style="height:15px;">
+                    <div
+                        id="matchProgress"
+                        class="progress-bar bg-success"
+                        role="progressbar"
+                        style="width:0%;">
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-success">
+                    Matched Skills
+                </h6>
+
+                <div id="matchedSkills"
+                     class="d-flex flex-wrap gap-2 mb-3">
+                </div>
+
+                <h6 class="fw-bold text-danger">
+                    Missing Skills
+                </h6>
+
+                <div id="missingSkills"
+                     class="d-flex flex-wrap gap-2 mb-3">
+                </div>
+
+                <!-- LEARNING ROADMAP BUTTON -->
+
+                <div class="mb-3">
+                    <button
+                        type="button"
+                        id="roadmapButton"
+                        class="btn btn-outline-primary"
+                        style="display:none;">
+
+                        <i class="bi bi-book-half me-2"></i>
+                        Learn Missing Skills
+
+                    </button>
+                </div>
+
+                <hr>
+
+                <p class="text-muted">
+                    Your resume has been compared with this job description.
+                    You can now submit your application.
+                </p>
+
+                <button
+                    type="button"
+                    class="btn btn-success btn-lg"
+                    id="applyButton"
+                    style="display:none;">
+
+                    Apply Now
+
+                </button>
+
+            </div>
+
+            <div id="applyMessage" class="mt-3"></div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// ========================================
+// COMPANY LOCATION MAP
+// ========================================
+
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const mapElement = document.getElementById("jobMap");
+    const mapMessage = document.getElementById("mapMessage");
+
+    const address = mapElement.dataset.address;
+
+    const map = L.map("jobMap").setView(
+        [20.5937, 78.9629],
+        5
+    );
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: "&copy; OpenStreetMap contributors"
+        }
+    ).addTo(map);
+
+    if (!address) {
+        mapMessage.textContent =
+            "Company office address is not available.";
+        return;
+    }
+
+    mapMessage.textContent = "Finding company location...";
+
+    try {
+
+        const url =
+            "https://nominatim.openstreetmap.org/search?format=json&limit=1&q="
+            + encodeURIComponent(address);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Location search failed");
+        }
+
+        const results = await response.json();
+
+        if (results.length > 0) {
+
+            const latitude = parseFloat(results[0].lat);
+            const longitude = parseFloat(results[0].lon);
+
+            map.setView([latitude, longitude], 15);
+
+            const marker = L.marker([
+                latitude,
+                longitude
+            ]).addTo(map);
+
+            const popup = document.createElement("div");
+
+            const heading = document.createElement("strong");
+            heading.textContent = "Company Office";
+
+            const addressText = document.createElement("p");
+            addressText.textContent = address;
+
+            popup.appendChild(heading);
+            popup.appendChild(addressText);
+
+            marker.bindPopup(popup).openPopup();
+
+            mapMessage.textContent =
+                "Company location displayed successfully.";
+
+        } else {
+
+            mapMessage.textContent = "Location not found.";
+
+        }
+
+    } catch (error) {
+
+        console.error("Map error:", error);
+
+        mapMessage.textContent =
+            "Unable to load company location.";
+
+    }
+
+});
+
+
+// ========================================
+// RESUME MATCHING
+// ========================================
+
+const form = document.getElementById("applicationForm");
+
+const jobId = form.dataset.jobId;
+
+const fileInput = document.getElementById("resumeFile");
+
+const checkButton = document.getElementById("checkMatchButton");
+
+const applyButton = document.getElementById("applyButton");
+
+const roadmapButton = document.getElementById("roadmapButton");
+
+const matchResult = document.getElementById("matchResult");
+
+const matchMessage = document.getElementById("matchMessage");
+
+const applyMessage = document.getElementById("applyMessage");
+
+let matchCompleted = false;
+
+
+// ========================================
+// RESET WHEN A DIFFERENT FILE IS SELECTED
+// ========================================
+
+fileInput.addEventListener("change", function () {
+
+    matchCompleted = false;
+
+    matchResult.style.display = "none";
+
+    applyButton.style.display = "none";
+
+    roadmapButton.style.display = "none";
+
+    matchMessage.textContent = "";
+    applyMessage.textContent = "";
+
+});
+
+
+// ========================================
+// CHECK RESUME MATCH BUTTON
+// ========================================
+
+checkButton.addEventListener("click", async function () {
+
+    if (!fileInput.files.length) {
+
+        matchMessage.textContent =
+            "Please upload your resume first.";
+
+        matchMessage.className =
+            "alert alert-warning mt-3";
+
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    const extension = file.name
+        .substring(file.name.lastIndexOf("."))
+        .toLowerCase();
+
+    if (![".pdf", ".docx"].includes(extension)) {
+
+        matchMessage.textContent =
+            "Only PDF and DOCX files are allowed.";
+
+        matchMessage.className =
+            "alert alert-warning mt-3";
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("resume", file);
+
+    checkButton.disabled = true;
+    checkButton.textContent = "Checking Match...";
+
+    matchMessage.textContent = "";
+    applyMessage.textContent = "";
+
+    matchResult.style.display = "none";
+    applyButton.style.display = "none";
+    roadmapButton.style.display = "none";
+
+    try {
+
+        const response = await fetch(
+            "/jobs/" + encodeURIComponent(jobId) + "/check-match",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Resume comparison failed.");
+        }
+
+        const score = Number(result.match_score);
+
+        document.getElementById("matchScore").textContent =
+            score + "%";
+
+        document.getElementById("matchProgress").style.width =
+            Math.max(0, Math.min(100, score)) + "%";
+
+
+        // MATCHED SKILLS
+
+        const matchedContainer =
+            document.getElementById("matchedSkills");
+
+        matchedContainer.innerHTML = "";
+
+        if (result.matched_skills.length > 0) {
+
+            result.matched_skills.forEach(function (skill) {
+
+                const badge = document.createElement("span");
+
+                badge.className = "badge bg-success p-2";
+                badge.textContent = skill;
+
+                matchedContainer.appendChild(badge);
+
+            });
+
+        } else {
+
+            matchedContainer.textContent = "No matching skills found.";
+
+        }
+
+
+        // MISSING SKILLS
+
+        const missingContainer =
+            document.getElementById("missingSkills");
+
+        missingContainer.innerHTML = "";
+
+        if (result.missing_skills.length > 0) {
+
+            result.missing_skills.forEach(function (skill) {
+
+                const badge = document.createElement("span");
+
+                badge.className = "badge bg-danger p-2";
+                badge.textContent = skill;
+
+                missingContainer.appendChild(badge);
+
+            });
+
+            // SHOW LEARNING ROADMAP BUTTON
+
+            roadmapButton.style.display = "inline-block";
+
+        } else {
+
+            missingContainer.textContent =
+                "No missing skills found.";
+
+            roadmapButton.style.display = "none";
+
+        }
+
+
+        matchCompleted = true;
+
+        matchResult.style.display = "block";
+        applyButton.style.display = "block";
+
+        matchMessage.textContent =
+            "Resume comparison completed successfully!";
+
+        matchMessage.className =
+            "alert alert-success mt-3";
+
+    } catch (error) {
+
+        console.error("Match error:", error);
+
+        matchMessage.textContent = error.message;
+
+        matchMessage.className =
+            "alert alert-danger mt-3";
+
+    } finally {
+
+        checkButton.disabled = false;
+        checkButton.textContent = "Check Resume Match";
+
+    }
+
+});
+
+
+// ========================================
+// LEARNING ROADMAP BUTTON
+// ========================================
+
+roadmapButton.addEventListener("click", function () {
+
+    if (!matchCompleted) {
+        return;
+    }
+
+    const missingSkillBadges =
+        document.querySelectorAll("#missingSkills .badge");
+
+    const missingSkills = Array.from(missingSkillBadges)
+        .map(badge => badge.textContent.trim());
+
+    if (missingSkills.length === 0) {
+        return;
+    }
+
+    const skills = encodeURIComponent(
+        missingSkills.join(",")
+    );
+
+    window.location.href =
+        "/learning-roadmap?skills=" + skills;
+
+});
+
+
+// ========================================
+// APPLY NOW BUTTON
+// ========================================
+
+applyButton.addEventListener("click", async function () {
+
+    if (!matchCompleted || !fileInput.files.length) {
+
+        applyMessage.textContent =
+            "Please check your resume match first.";
+
+        applyMessage.className =
+            "alert alert-warning mt-3";
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("resume", fileInput.files[0]);
+
+    applyButton.disabled = true;
+    applyButton.textContent = "Submitting Application...";
+
+    try {
+
+        const response = await fetch(
+            "/jobs/" + encodeURIComponent(jobId) + "/apply",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Application failed.");
+        }
+
+        applyButton.textContent = "Successfully Applied!";
+
+        applyMessage.textContent =
+            "Your application was submitted successfully. Redirecting...";
+
+        applyMessage.className =
+            "alert alert-success mt-3";
+
+        window.location.replace("/my-applications");
+
+    } catch (error) {
+
+        console.error("Application error:", error);
+
+        applyMessage.textContent = error.message;
+
+        applyMessage.className =
+            "alert alert-danger mt-3";
+
+        applyButton.disabled = false;
+        applyButton.textContent = "Apply Now";
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

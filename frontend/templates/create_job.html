@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Job' if is_edit else 'Post a New Job' }}{% endblock %}
+{% block active_create_job %}{% if not is_edit %}active{% endif %}{% endblock %}
+{% block active_manage_jobs %}{% if is_edit %}active{% endif %}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <div class="page-breadcrumb">
+                <a href="/recruiter/dashboard"><i class="bi bi-house"></i></a>
+                <i class="bi bi-chevron-right"></i>
+                <a href="/recruiter/jobs">Manage Jobs</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>{{ 'Edit Job' if is_edit else 'Post a Job' }}</span>
+            </div>
+            <h1 class="page-title">
+                {{ 'Edit Job Posting' if is_edit else 'Post a New Job' }}
+            </h1>
+            <p class="page-subtitle">
+                {{ 'Update the details for your existing job posting.' if is_edit else 'Fill in the job details to attract qualified candidates.' }}
+            </p>
+        </div>
+        <a href="/recruiter/jobs" class="btn-outline-rca">
+            <i class="bi bi-arrow-left"></i> Back to Manage Jobs
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="rca-card">
+            <div class="rca-card-header">
+                <span class="rca-card-title">
+                    <i class="bi bi-briefcase-fill me-2" style="color:var(--blue-accent);"></i>
+                    Job Details
+                </span>
+            </div>
+
+            <form method="POST"
+                  action="{{ '/recruiter/jobs/' ~ job.id ~ '/edit' if is_edit else '/recruiter/create-job' }}">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="rca-form-group">
+                            <label for="job_title" class="rca-label">
+                                Job Title <span class="required">*</span>
+                            </label>
+                            <input type="text"
+                                   id="job_title"
+                                   name="job_title"
+                                   class="rca-input"
+                                   maxlength="150"
+                                   placeholder="e.g. Python Backend Developer"
+                                   value="{{ job.get('job_title', '') if job else '' }}"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="rca-form-group">
+                            <label for="company_name" class="rca-label">
+                                Company Name <span class="required">*</span>
+                            </label>
+                            <input type="text"
+                                   id="company_name"
+                                   name="company_name"
+                                   class="rca-input"
+                                   maxlength="150"
+                                   placeholder="e.g. TechNova Solutions"
+                                   value="{{ job.get('company_name', '') if job else '' }}"
+                                   required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="rca-form-group">
+                            <label for="location" class="rca-label">
+                                Job Location <span class="required">*</span>
+                            </label>
+                            <input type="text"
+                                   id="location"
+                                   name="location"
+                                   class="rca-input"
+                                   maxlength="150"
+                                   placeholder="e.g. Bengaluru, Karnataka"
+                                   value="{{ job.get('location', '') if job else '' }}"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="rca-form-group">
+                            <label for="office_address" class="rca-label">
+                                Office Address <span class="text-muted fw-normal">(Optional, used on job map)</span>
+                            </label>
+                            <input type="text"
+                                   id="office_address"
+                                   name="office_address"
+                                   class="rca-input"
+                                   placeholder="e.g. Manyata Tech Park, Bengaluru"
+                                   value="{{ job.get('office_address', '') or '' if job else '' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rca-form-group">
+                    <label for="required_skills" class="rca-label">
+                        Required Skills <span class="required">*</span>
+                    </label>
+                    <input type="text"
+                           id="required_skills"
+                           name="required_skills"
+                           class="rca-input"
+                           placeholder="e.g. Python, Flask, MySQL, Machine Learning, Git"
+                           value="{{ job.get('required_skills', '') if job else '' }}"
+                           required>
+                    <div class="form-hint">
+                        Enter comma-separated skills. These are used for candidate skill matching and gap analysis.
+                    </div>
+                </div>
+
+                <div class="rca-form-group">
+                    <label for="job_description" class="rca-label">
+                        Job Description <span class="required">*</span>
+                    </label>
+                    <textarea id="job_description"
+                              name="job_description"
+                              class="rca-textarea"
+                              rows="7"
+                              placeholder="Describe responsibilities, qualifications, experience level, and role expectations..."
+                              required>{{ job.get('job_description', '') if job else '' }}</textarea>
+                    <div class="form-hint">
+                        Include clear responsibilities and technical requirements for accurate AI/TF-IDF resume matching.
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end flex-wrap pt-2">
+                    <a href="/recruiter/jobs" class="btn-outline-rca">Cancel</a>
+                    <button type="submit" class="btn-primary-rca">
+                        <i class="bi bi-check-circle-fill"></i>
+                        {{ 'Save Changes' if is_edit else 'Publish Job' }}
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

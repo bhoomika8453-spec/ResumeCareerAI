@@ -1,0 +1,104 @@
+
+{% extends "base.html" %}
+
+{% block title %}Browse Jobs{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Explore Job Opportunities</h2>
+        <p class="text-muted">
+            Discover job opportunities from companies across India.
+        </p>
+    </div>
+
+    {% if jobs %}
+
+    <div class="row g-4">
+
+        {% for job in jobs %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold">
+                        {{ job.job_title }}
+                    </h5>
+
+                    <h6 class="text-primary mt-2">
+                        {{ job.company_name }}
+                    </h6>
+
+                    <p class="text-muted mt-3 mb-2">
+                        <i class="bi bi-geo-alt"></i>
+                        {{ job.location or "Location not specified" }}
+                    </p>
+
+                    <p class="text-muted">
+                        {{ (job.job_description or "")[:150] }}
+                        {% if (job.job_description or "")|length > 150 %}
+                        ...
+                        {% endif %}
+                    </p>
+
+                    <div class="mb-3">
+
+                        <strong>Required Skills:</strong>
+
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+
+                            {% for skill in (job.required_skills or "").split(",") %}
+
+                            {% if skill.strip() %}
+
+                            <span class="badge bg-light text-dark border">
+                                {{ skill.strip() }}
+                            </span>
+
+                            {% endif %}
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                    <a href="{{ url_for('jobs.job_details', job_id=job.id) }}"
+                       class="btn btn-primary w-100">
+
+                        View Job Details
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="card border-0 shadow-sm p-5 text-center">
+
+        <h5>No Jobs Available</h5>
+
+        <p class="text-muted">
+            There are currently no job opportunities available.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

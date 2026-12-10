@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block public_content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:40px 16px;background:var(--gray-50);">
+    <div style="background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:40px 36px;width:100%;max-width:420px;box-shadow:var(--shadow-lg);">
+        <div style="text-align:center;margin-bottom:28px;">
+            <div style="width:48px;height:48px;background:var(--blue-accent);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.3rem;color:#fff;">
+                <i class="bi bi-box-arrow-in-right"></i>
+            </div>
+            <h1 style="font-size:1.45rem;font-weight:800;color:var(--navy);margin-bottom:6px;">Welcome Back</h1>
+            <p style="font-size:0.875rem;color:var(--gray-500);">Sign in to your ResumeCareerAI account</p>
+        </div>
+
+        <div id="loginAlert" style="display:none;margin-bottom:16px;"></div>
+
+        <form id="loginForm">
+            <div class="rca-form-group">
+                <label class="rca-label">Email Address <span class="required">*</span></label>
+                <div class="input-icon-wrap">
+                    <i class="bi bi-envelope input-icon"></i>
+                    <input type="email" id="loginEmail" class="rca-input" placeholder="you@example.com" required>
+                </div>
+            </div>
+            <div class="rca-form-group">
+                <label class="rca-label">Password <span class="required">*</span></label>
+                <div class="input-icon-wrap">
+                    <i class="bi bi-lock input-icon"></i>
+                    <input type="password" id="loginPassword" class="rca-input" placeholder="Enter your password" required>
+                </div>
+            </div>
+            <div style="text-align:right;margin-top:-10px;margin-bottom:20px;">
+                <a href="/forgot-password" style="font-size:0.82rem;color:var(--blue-accent);">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn-primary-rca w-100 justify-content-center" id="loginBtn">
+                <i class="bi bi-box-arrow-in-right"></i> Sign In
+            </button>
+        </form>
+
+        <p style="text-align:center;margin-top:22px;font-size:0.875rem;color:var(--gray-500);">
+            Don't have an account?
+            <a href="/register" style="color:var(--blue-accent);font-weight:600;">Create one free</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn   = document.getElementById('loginBtn');
+    const alert = document.getElementById('loginAlert');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Signing in...';
+
+    try {
+        const res  = await fetch('/login-session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email:    document.getElementById('loginEmail').value.trim(),
+                password: document.getElementById('loginPassword').value
+            })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            alert.style.display = 'block';
+            alert.innerHTML = '<div class="flash-alert flash-success"><i class="bi bi-check-circle-fill"></i> <span>' + data.message + '</span></div>';
+            setTimeout(() => window.location.href = data.redirect_url, 800);
+        } else {
+            alert.style.display = 'block';
+            alert.innerHTML = '<div class="flash-alert flash-danger"><i class="bi bi-exclamation-triangle-fill"></i> <span>' + data.message + '</span></div>';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Sign In';
+        }
+    } catch(err) {
+        alert.style.display = 'block';
+        alert.innerHTML = '<div class="flash-alert flash-danger"><i class="bi bi-exclamation-triangle-fill"></i> <span>Connection error. Please try again.</span></div>';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Sign In';
+    }
+});
+</script>
+{% endblock %}

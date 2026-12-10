@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Resume | ResumeCareerAI{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h2 class="fw-bold">Upload Your Resume</h2>
+        <p class="text-muted">
+            Upload your latest resume for automatic analysis.
+        </p>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+
+                        <div class="mb-3">
+                            <i class="bi bi-cloud-arrow-up"
+                               style="font-size: 55px; color: #4f46e5;">
+                            </i>
+                        </div>
+
+                        <h4 class="fw-bold">
+                            Upload Your Resume
+                        </h4>
+
+                        <p class="text-muted">
+                            Choose your latest resume in PDF or DOCX format.
+                        </p>
+
+                    </div>
+
+                    <!-- Upload Form -->
+                    <form id="resumeUploadForm"
+                          enctype="multipart/form-data">
+
+                        <div class="border border-2 border-dashed rounded-4 p-4 text-center">
+
+                            <i class="bi bi-file-earmark-arrow-up text-primary"
+                               style="font-size: 40px;">
+                            </i>
+
+                            <h6 class="mt-3 fw-semibold">
+                                Select Your Resume
+                            </h6>
+
+                            <p class="text-muted small">
+                                Supported formats: PDF and DOCX
+                            </p>
+
+                            <input
+                                type="file"
+                                class="form-control mt-3"
+                                id="resume"
+                                name="resume"
+                                accept=".pdf,.docx"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- Selected File -->
+                        <div id="fileDetails"
+                             class="mt-3 text-muted small">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid mt-4">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary btn-lg rounded-3"
+                                id="uploadButton">
+
+                                <i class="bi bi-upload me-2"></i>
+                                Upload and Analyze Resume
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <!-- Upload Status -->
+                    <div id="uploadMessage" class="mt-3"></div>
+
+                    <!-- Information -->
+                    <div class="alert alert-light border rounded-3 mt-4 mb-0">
+
+                        <h6 class="fw-bold">
+                            <i class="bi bi-info-circle text-primary me-2"></i>
+                            Important Information
+                        </h6>
+
+                        <ul class="text-muted small mb-0">
+                            <li>Upload a clear and readable resume.</li>
+                            <li>Only PDF and DOCX files are accepted.</li>
+                            <li>Your resume will be analyzed automatically.</li>
+                            <li>Your ATS and quality scores will appear on My Results.</li>
+                        </ul>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+const uploadForm = document.getElementById("resumeUploadForm");
+
+uploadForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const fileInput = document.getElementById("resume");
+    const message = document.getElementById("uploadMessage");
+    const button = document.getElementById("uploadButton");
+
+    if (!fileInput.files.length) {
+
+        message.innerHTML = `
+            <div class="alert alert-warning">
+                Please select your resume.
+            </div>
+        `;
+
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    const allowedExtensions = ["pdf", "docx"];
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!allowedExtensions.includes(extension)) {
+
+        message.innerHTML = `
+            <div class="alert alert-danger">
+                Only PDF and DOCX files are allowed.
+            </div>
+        `;
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("resume", file);
+
+    button.disabled = true;
+
+    button.innerHTML = `
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        Analyzing Your Resume...
+    `;
+
+    message.innerHTML = `
+        <div class="alert alert-info">
+            <i class="bi bi-hourglass-split me-2"></i>
+            Please wait. Your resume is being uploaded and analyzed.
+        </div>
+    `;
+
+    try {
+
+        const response = await fetch("/upload-resume", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Resume upload failed."
+            );
+        }
+
+        message.innerHTML = `
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                Resume uploaded successfully! Redirecting to My Results...
+            </div>
+        `;
+
+        button.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Opening My Results...
+        `;
+
+        // Automatically open My Results
+        window.location.href = "/results";
+
+    } catch (error) {
+
+        message.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                ${escapeHtml(error.message)}
+            </div>
+        `;
+
+        button.disabled = false;
+
+        button.innerHTML = `
+            <i class="bi bi-upload me-2"></i>
+            Upload and Analyze Resume
+        `;
+
+    }
+
+});
+
+
+document.getElementById("resume").addEventListener("change", function() {
+
+    const fileDetails = document.getElementById("fileDetails");
+
+    if (this.files.length > 0) {
+
+        fileDetails.textContent =
+            "Selected file: " + this.files[0].name;
+
+    } else {
+
+        fileDetails.textContent = "";
+
+    }
+
+});
+
+
+function escapeHtml(value) {
+
+    const div = document.createElement("div");
+
+    div.textContent = value;
+
+    return div.innerHTML;
+
+}
+
+</script>
+
+{% endblock %}

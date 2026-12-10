@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block public_content %}
+
+<!-- ========== HERO ========== -->
+<section class="hero-section" id="home">
+    <div class="container position-relative" style="z-index:2;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-badge">
+                    <i class="bi bi-stars"></i>
+                    AI-Powered Career Intelligence Platform
+                </div>
+                <h1 class="hero-title">
+                    Screen Smarter.<br>
+                    Hire <span class="highlight">Faster.</span><br>
+                    Grow <span class="highlight">Further.</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Upload your resume and get instant ATS scores, job match analysis,
+                    skill gap reports and personalised career roadmaps — all powered by
+                    NLP and Machine Learning.
+                </p>
+                <div class="hero-actions">
+                    <a href="/register" class="btn-hero-primary">
+                        <i class="bi bi-person-plus-fill"></i> Get Started Free
+                    </a>
+                    <a href="#how-it-works" class="btn-hero-outline">
+                        <i class="bi bi-play-circle"></i> See How It Works
+                    </a>
+                </div>
+                <div class="hero-stats-strip">
+                    <div class="hero-stat-item">
+                        <span class="hero-stat-num">95<span style="color:#60a5fa;">%</span></span>
+                        <span class="hero-stat-lbl">ATS Accuracy</span>
+                    </div>
+                    <div class="hero-stat-item">
+                        <span class="hero-stat-num">500<span style="color:#60a5fa;">+</span></span>
+                        <span class="hero-stat-lbl">Resumes Analysed</span>
+                    </div>
+                    <div class="hero-stat-item">
+                        <span class="hero-stat-num">30<span style="color:#60a5fa;">+</span></span>
+                        <span class="hero-stat-lbl">Skills Tracked</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-visual">
+                <div class="hero-card">
+                    <div class="hero-card-header">
+                        <div class="hero-card-avatar">A</div>
+                        <div>
+                            <div class="hero-card-name">Arjun Sharma</div>
+                            <div class="hero-card-role">Software Engineer Applicant</div>
+                        </div>
+                        <span class="status-badge status-shortlisted ms-auto">
+                            <i class="bi bi-check-circle-fill"></i> Shortlisted
+                        </span>
+                    </div>
+                    <div class="hero-score-row">
+                        <div class="hero-score-box">
+                            <div class="hero-score-val score-green">87</div>
+                            <div class="hero-score-lbl">ATS Score</div>
+                        </div>
+                        <div class="hero-score-box">
+                            <div class="hero-score-val score-blue">79</div>
+                            <div class="hero-score-lbl">Quality Score</div>
+                        </div>
+                        <div class="hero-score-box">
+                            <div class="hero-score-val score-green">92</div>
+                            <div class="hero-score-lbl">Job Match</div>
+                        </div>
+                    </div>
+                    <div class="hero-skill-row">
+                        <div class="hero-skill-item">
+                            <div class="hero-skill-label"><span>Python</span><span>90%</span></div>
+                            <div class="hero-skill-bar"><div class="hero-skill-fill" style="width:90%"></div></div>
+                        </div>
+                        <div class="hero-skill-item">
+                            <div class="hero-skill-label"><span>Machine Learning</span><span>75%</span></div>
+                            <div class="hero-skill-bar"><div class="hero-skill-fill" style="width:75%"></div></div>
+                        </div>
+                        <div class="hero-skill-item">
+                            <div class="hero-skill-label"><span>Flask</span><span>82%</span></div>
+                            <div class="hero-skill-bar"><div class="hero-skill-fill" style="width:82%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FEATURES ========== -->
+<section class="features-section section-pad" id="features">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label"><i class="bi bi-lightning-charge-fill"></i> Platform Features</div>
+            <h2 class="section-title">Everything You Need to Land Your Dream Job</h2>
+            <p class="section-subtitle mx-auto">
+                From resume analysis to recruiter tools — our AI platform covers the full
+                hiring lifecycle for both job seekers and recruiters.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-blue"><i class="bi bi-robot"></i></div>
+                    <div class="feature-title">ATS Score Analysis</div>
+                    <p class="feature-desc">Get an instant ATS compatibility score out of 100. Understand exactly how recruiters' systems will rank your resume before you apply.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-navy"><i class="bi bi-bar-chart-line-fill"></i></div>
+                    <div class="feature-title">Resume Quality Score</div>
+                    <p class="feature-desc">Evaluate your resume's overall quality — content depth, action verbs, quantified achievements and structural completeness.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-green"><i class="bi bi-bullseye"></i></div>
+                    <div class="feature-title">Job Match Score</div>
+                    <p class="feature-desc">TF-IDF and cosine similarity compares your resume against any job description and gives a precise percentage match score.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-orange"><i class="bi bi-puzzle-fill"></i></div>
+                    <div class="feature-title">Skill Gap Detection</div>
+                    <p class="feature-desc">See exactly which skills you have that match the job and which ones are missing — so you know what to learn next.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-purple"><i class="bi bi-map-fill"></i></div>
+                    <div class="feature-title">Learning Roadmap</div>
+                    <p class="feature-desc">Get a personalised learning roadmap based on your missing skills with curated resources to close your skill gaps fast.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-teal"><i class="bi bi-people-fill"></i></div>
+                    <div class="feature-title">Recruiter Intelligence</div>
+                    <p class="feature-desc">Recruiters can post jobs, view all applicants ranked by match score, compare candidates side-by-side and shortlist the best fits.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== HOW IT WORKS ========== -->
+<section class="how-section section-pad" id="how-it-works">
+    <div class="container">
+        <div class="text-center mb-2">
+            <div class="section-label"><i class="bi bi-diagram-3-fill"></i> Process</div>
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle mx-auto">Simple steps for job seekers and recruiters to get the most out of the platform.</p>
+        </div>
+        <div class="d-flex justify-content-center mb-5 mt-4">
+            <div class="how-tab-btns">
+                <button class="how-tab-btn active" data-target="steps-seeker">
+                    <i class="bi bi-person me-1"></i> For Job Seekers
+                </button>
+                <button class="how-tab-btn" data-target="steps-recruiter">
+                    <i class="bi bi-briefcase me-1"></i> For Recruiters
+                </button>
+            </div>
+        </div>
+        <div class="how-steps active" id="steps-seeker">
+            <div class="how-step">
+                <div class="how-step-num">1</div>
+                <div class="how-step-title">Create Your Account</div>
+                <p class="how-step-desc">Register as a job seeker in under a minute. No credit card required.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-step-num">2</div>
+                <div class="how-step-title">Upload Your Resume</div>
+                <p class="how-step-desc">Upload your PDF or DOCX resume. Our NLP engine extracts and analyses it instantly.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-step-num">3</div>
+                <div class="how-step-title">Get Your Scores</div>
+                <p class="how-step-desc">Receive your ATS score, quality score, matched skills and missing skills report.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-step-num">4</div>
+                <div class="how-step-title">Apply &amp; Grow</div>
+                <p class="how-step-desc">Apply to matched jobs and follow your personalised learning roadmap to close skill gaps.</p>
+            </div>
+        </div>
+        <div class="how-steps" id="steps-recruiter">
+            <div class="how-step">
+                <div class="how-step-num">1</div>
+                <div class="how-step-title">Register as Recruiter</div>
+                <p class="how-step-desc">Create a recruiter account and set up your company profile in minutes.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-step-num">2</div>
+                <div class="how-step-title">Post a Job</div>
+                <p class="how-step-desc">Create a detailed job posting with required skills and description.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-step-num">3</div>
+                <div class="how-step-title">View Ranked Candidates</div>
+                <p class="how-step-desc">See all applicants automatically ranked by their job match score using TF-IDF analysis.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-step-num">4</div>
+                <div class="how-step-title">Shortlist &amp; Hire</div>
+                <p class="how-step-desc">Compare candidates side-by-side, shortlist the best fits and update application status.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== STATS ========== -->
+<section class="stats-section" id="about">
+    <div class="container position-relative" style="z-index:2;">
+        <div class="row g-0 align-items-center justify-content-center">
+            <div class="col-6 col-md-3">
+                <div class="stat-counter-card">
+                    <div class="stat-counter-num">
+                        <span data-target="95" data-suffix="%">0%</span>
+                    </div>
+                    <div class="stat-counter-lbl">ATS Accuracy Rate</div>
+                </div>
+            </div>
+            <div class="col-auto d-none d-md-block stat-divider"></div>
+            <div class="col-6 col-md-3">
+                <div class="stat-counter-card">
+                    <div class="stat-counter-num">
+                        <span data-target="30" data-suffix="+">0+</span>
+                    </div>
+                    <div class="stat-counter-lbl">Skills Tracked</div>
+                </div>
+            </div>
+            <div class="col-auto d-none d-md-block stat-divider"></div>
+            <div class="col-6 col-md-3">
+                <div class="stat-counter-card">
+                    <div class="stat-counter-num">
+                        <span data-target="2" data-suffix=" sec">0 sec</span>
+                    </div>
+                    <div class="stat-counter-lbl">Avg. Analysis Time</div>
+                </div>
+            </div>
+            <div class="col-auto d-none d-md-block stat-divider"></div>
+            <div class="col-6 col-md-3">
+                <div class="stat-counter-card">
+                    <div class="stat-counter-num">
+                        <span data-target="100" data-suffix="%">0%</span>
+                    </div>
+                    <div class="stat-counter-lbl">Free to Use</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== CTA ========== -->
+<section class="cta-section">
+    <div class="container text-center">
+        <div class="section-label mx-auto mb-3" style="width:fit-content;">
+            <i class="bi bi-rocket-takeoff-fill"></i> Get Started Today
+        </div>
+        <h2 class="cta-title">Ready to Supercharge Your Career?</h2>
+        <p class="cta-subtitle">
+            Join hundreds of job seekers and recruiters already using ResumeCareerAI
+            to make smarter hiring decisions.
+        </p>
+        <div class="cta-actions">
+            <a href="/register" class="btn-hero-primary">
+                <i class="bi bi-person-plus-fill"></i> Create Free Account
+            </a>
+            <a href="/login" class="btn-outline-rca">
+                <i class="bi bi-box-arrow-in-right"></i> Sign In
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

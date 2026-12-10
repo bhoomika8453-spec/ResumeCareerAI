@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block title %}My Results | ResumeCareerAI{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">My Results</h2>
+        <p class="text-muted">
+            Track your latest resume analysis and previous uploads.
+        </p>
+    </div>
+
+    {% if latest_resume %}
+
+    <!-- LATEST RESUME -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+                <div>
+                    <span class="badge bg-primary mb-2">
+                        Latest Updated Resume
+                    </span>
+
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-file-earmark-pdf text-primary me-2"></i>
+                        {{ latest_resume.file_name }}
+                    </h5>
+
+                    <small class="text-muted">
+                        Uploaded on: {{ latest_resume.uploaded_at }}
+                    </small>
+                </div>
+
+                <span class="badge bg-success-subtle text-success p-2">
+                    Analysis Completed
+                </span>
+            </div>
+
+            <hr>
+
+            <h5 class="fw-bold mb-3">Resume Score Analysis</h5>
+
+            <div class="row g-4 mb-4">
+
+                <div class="col-md-6">
+                    <div class="p-4 rounded-4 bg-light h-100">
+                        <p class="text-muted mb-2">ATS Score</p>
+                        <h2 class="fw-bold text-primary">
+                            {{ latest_resume.ats_score }}%
+                        </h2>
+
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-primary score-progress"
+                                 data-score="{{ latest_resume.ats_score }}">
+                            </div>
+                        </div>
+
+                        <small class="text-muted">
+                            Resume screening score
+                        </small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-4 rounded-4 bg-light h-100">
+                        <p class="text-muted mb-2">Resume Quality Score</p>
+                        <h2 class="fw-bold text-success">
+                            {{ latest_resume.quality_score }}%
+                        </h2>
+
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success score-progress"
+                                 data-score="{{ latest_resume.quality_score }}">
+                            </div>
+                        </div>
+
+                        <small class="text-muted">
+                            Overall resume quality
+                        </small>
+                    </div>
+                </div>
+
+            </div>
+
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-person-circle text-primary me-2"></i>
+                Candidate Details
+            </h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="border rounded-3 p-3 h-100">
+                        <small class="text-muted">Full Name</small>
+                        <p class="fw-semibold mb-0">
+                            {{ latest_resume.candidate_details.candidate_name or 'Not detected' }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="border rounded-3 p-3 h-100">
+                        <small class="text-muted">Email Address</small>
+                        <p class="fw-semibold mb-0">
+                            {{ latest_resume.candidate_details.email or 'Not detected' }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="border rounded-3 p-3 h-100">
+                        <small class="text-muted">Phone Number</small>
+                        <p class="fw-semibold mb-0">
+                            {{ latest_resume.candidate_details.phone or 'Not detected' }}
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="border rounded-3 p-3">
+                <details>
+                    <summary class="fw-semibold text-primary">
+                        <i class="bi bi-file-text me-2"></i>
+                        View Extracted Resume Text
+                    </summary>
+
+                    <div class="bg-light rounded-3 p-3 mt-3"
+                         style="white-space: pre-wrap; max-height: 350px; overflow-y: auto;">{{ latest_resume.extracted_text }}</div>
+                </details>
+            </div>
+
+        </div>
+    </div>
+
+    {% endif %}
+
+
+    <!-- RESUME HISTORY -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+
+            <details>
+                <summary class="d-flex justify-content-between align-items-center fw-bold"
+                         style="cursor: pointer;">
+
+                    <span>
+                        <i class="bi bi-clock-history text-primary me-2"></i>
+                        Resume History
+
+                        <span class="badge bg-secondary ms-2">
+                            {{ resume_history|length }}
+                        </span>
+                    </span>
+
+                    <span class="text-primary small">
+                        Click to View History
+                    </span>
+                </summary>
+
+                <hr>
+
+                {% if resume_history %}
+
+                    <p class="text-muted small">
+                        Your previously uploaded resumes and their analysis results.
+                    </p>
+
+                    {% for resume in resume_history %}
+
+                    <div class="border rounded-4 p-3 mb-3">
+
+                        <details>
+
+                            <summary style="cursor: pointer;">
+
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                                    <div>
+                                        <h6 class="fw-bold mb-1">
+                                            <i class="bi bi-file-earmark-pdf text-primary me-2"></i>
+                                            {{ resume.file_name }}
+                                        </h6>
+
+                                        <small class="text-muted">
+                                            Uploaded: {{ resume.uploaded_at }}
+                                        </small>
+                                    </div>
+
+                                    <div class="text-end">
+                                        <span class="badge bg-primary-subtle text-primary">
+                                            ATS: {{ resume.ats_score }}%
+                                        </span>
+
+                                        <span class="badge bg-success-subtle text-success">
+                                            Quality: {{ resume.quality_score }}%
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </summary>
+
+                            <hr>
+
+                            <!-- OLD RESUME SCORES -->
+                            <div class="row g-3 mb-3">
+
+                                <div class="col-md-6">
+                                    <div class="bg-light rounded-3 p-3">
+                                        <small class="text-muted">ATS Score</small>
+
+                                        <h4 class="fw-bold text-primary mb-2">
+                                            {{ resume.ats_score }}%
+                                        </h4>
+
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-primary score-progress"
+                                                 data-score="{{ resume.ats_score }}">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="bg-light rounded-3 p-3">
+                                        <small class="text-muted">Resume Quality</small>
+
+                                        <h4 class="fw-bold text-success mb-2">
+                                            {{ resume.quality_score }}%
+                                        </h4>
+
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-success score-progress"
+                                                 data-score="{{ resume.quality_score }}">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- OLD CANDIDATE DETAILS -->
+                            <h6 class="fw-bold mb-3">Candidate Details</h6>
+
+                            <div class="row g-3 mb-3">
+
+                                <div class="col-md-4">
+                                    <small class="text-muted">Full Name</small>
+                                    <p class="fw-semibold">
+                                        {{ resume.candidate_details.candidate_name or 'Not detected' }}
+                                    </p>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <small class="text-muted">Email</small>
+                                    <p class="fw-semibold">
+                                        {{ resume.candidate_details.email or 'Not detected' }}
+                                    </p>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <small class="text-muted">Phone</small>
+                                    <p class="fw-semibold">
+                                        {{ resume.candidate_details.phone or 'Not detected' }}
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <details>
+                                <summary class="text-primary fw-semibold"
+                                         style="cursor: pointer;">
+                                    View Extracted Resume Text
+                                </summary>
+
+                                <div class="bg-light rounded-3 p-3 mt-3"
+                                     style="white-space: pre-wrap; max-height: 300px; overflow-y: auto;">{{ resume.extracted_text }}</div>
+                            </details>
+
+                            <!-- DELETE RESUME BUTTON -->
+                            <hr>
+
+                            <div class="d-flex justify-content-end">
+                                <form method="POST"
+                                      action="{{ url_for('resume.delete_resume', resume_id=resume.id) }}"
+                                      onsubmit="return confirm('Are you sure you want to delete this resume from your history? This action cannot be undone.');">
+
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="bi bi-trash me-2"></i>
+                                        Delete Resume
+                                    </button>
+
+                                </form>
+                            </div>
+
+                        </details>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="text-center py-4">
+                        <i class="bi bi-clock-history text-muted"
+                           style="font-size: 40px;"></i>
+
+                        <p class="fw-semibold mt-2 mb-1">
+                            No Previous Resume History
+                        </p>
+
+                        <small class="text-muted">
+                            Your older resume uploads will appear here.
+                        </small>
+                    </div>
+
+                {% endif %}
+
+            </details>
+
+        </div>
+    </div>
+
+
+    {% if not latest_resume %}
+
+    <div class="card border-0 shadow-sm rounded-4 mt-4">
+        <div class="card-body text-center py-5">
+
+            <i class="bi bi-file-earmark-bar-graph text-primary"
+               style="font-size: 60px;"></i>
+
+            <h4 class="fw-bold mt-3">
+                No Results Available
+            </h4>
+
+            <p class="text-muted">
+                Upload your resume to view your ATS score,
+                quality score and candidate details.
+            </p>
+
+            <a href="/upload-resume" class="btn btn-primary mt-2">
+                <i class="bi bi-upload me-2"></i>
+                Upload Resume
+            </a>
+
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- SCORE PROGRESS BARS -->
+<script>
+document.querySelectorAll(".score-progress").forEach(function(bar) {
+
+    const score = Number(bar.dataset.score);
+
+    bar.style.width = Math.max(0, Math.min(100, score)) + "%";
+
+});
+</script>
+
+{% endblock %}

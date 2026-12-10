@@ -1,0 +1,466 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block active_home %}active{% endblock %}
+
+{% block content %}
+
+<!-- ── Page Header ─────────────────────────────────────────── -->
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <div class="page-breadcrumb">
+                <i class="bi bi-house"></i>
+                <i class="bi bi-chevron-right"></i>
+                <span>Dashboard</span>
+            </div>
+            <h1 class="page-title">
+                Welcome back, {{ session.get('full_name', 'Job Seeker') }}
+                <span style="font-size:1.4rem;">👋</span>
+            </h1>
+            <p class="page-subtitle">Here is a summary of your resume activity and job applications.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/upload-resume" class="btn-primary-rca">
+                <i class="bi bi-cloud-upload-fill"></i> Upload Resume
+            </a>
+            <a href="/jobs" class="btn-outline-rca">
+                <i class="bi bi-search"></i> Browse Jobs
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ── Stat Cards ──────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">
+                <i class="bi bi-file-earmark-person-fill"></i>
+            </div>
+            <div>
+                <div class="stat-value">{{ total_resumes if total_resumes is defined else 0 }}</div>
+                <div class="stat-label">Resumes Uploaded</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-green">
+                <i class="bi bi-robot"></i>
+            </div>
+            <div>
+                <div class="stat-value">
+                    {% if latest_ats is defined and latest_ats is not none %}
+                        {{ latest_ats }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </div>
+                <div class="stat-label">Latest ATS Score</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-navy">
+                <i class="bi bi-bar-chart-line-fill"></i>
+            </div>
+            <div>
+                <div class="stat-value">
+                    {% if latest_quality is defined and latest_quality is not none %}
+                        {{ latest_quality }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </div>
+                <div class="stat-label">Quality Score</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-orange">
+                <i class="bi bi-send-fill"></i>
+            </div>
+            <div>
+                <div class="stat-value">{{ total_applications if total_applications is defined else 0 }}</div>
+                <div class="stat-label">Jobs Applied</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Main Content Row ────────────────────────────────────── -->
+<div class="row g-4">
+
+    <!-- Left Column: Resume Activity + Recommended Jobs -->
+    <div class="col-lg-8 d-flex flex-column gap-4">
+
+        <!-- Recent Resume Activity -->
+        <div class="rca-card" style="padding:0; overflow:hidden;">
+            <div class="rca-card-header" style="padding:18px 24px;">
+                <span class="rca-card-title">
+                    <i class="bi bi-clock-history me-2" style="color:var(--blue-accent);"></i>
+                    Recent Resume Activity
+                </span>
+                <a href="/results" class="btn-outline-rca" style="padding:0.35rem 0.9rem; font-size:0.82rem;">
+                    View All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            {% if resumes is defined and resumes and resumes|length > 0 %}
+            <div class="rca-table-wrap" style="border:none; border-radius:0; box-shadow:none;">
+                <table class="rca-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>File Name</th>
+                            <th>ATS Score</th>
+                            <th>Quality Score</th>
+                            <th>Uploaded</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for resume in resumes %}
+                        <tr>
+                            <td style="color:var(--gray-400); font-size:0.80rem;">{{ loop.index }}</td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div style="width:32px; height:32px; background:var(--blue-light); border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                        <i class="bi bi-file-earmark-pdf" style="color:var(--blue-accent); font-size:0.9rem;"></i>
+                                    </div>
+                                    <span style="font-weight:600; color:var(--navy); font-size:0.875rem;">
+                                        {{ resume.file_name if resume.file_name else 'Resume' }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if resume.ats_score is not none %}
+                                    {% set ats = resume.ats_score | float %}
+                                    <span style="font-weight:700; font-size:0.9rem;
+                                        color:{% if ats >= 70 %}var(--success){% elif ats >= 40 %}var(--warning){% else %}var(--danger){% endif %};">
+                                        {{ ats | round(1) }}
+                                    </span>
+                                    <span style="font-size:0.75rem; color:var(--gray-400);">/100</span>
+                                {% else %}
+                                    <span style="color:var(--gray-300);">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if resume.quality_score is not none %}
+                                    {% set qs = resume.quality_score | float %}
+                                    <span style="font-weight:700; font-size:0.9rem;
+                                        color:{% if qs >= 70 %}var(--success){% elif qs >= 40 %}var(--warning){% else %}var(--danger){% endif %};">
+                                        {{ qs | round(1) }}
+                                    </span>
+                                    <span style="font-size:0.75rem; color:var(--gray-400);">/100</span>
+                                {% else %}
+                                    <span style="color:var(--gray-300);">—</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size:0.80rem; color:var(--gray-400); white-space:nowrap;">
+                                {% if resume.uploaded_at %}
+                                    {{ resume.uploaded_at.strftime('%d %b %Y') if resume.uploaded_at is not string else resume.uploaded_at[:10] }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/results"
+                                   class="btn-outline-rca"
+                                   style="padding:0.28rem 0.75rem; font-size:0.78rem; white-space:nowrap;">
+                                    <i class="bi bi-bar-chart-line"></i> Results
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="bi bi-file-earmark-plus"></i></div>
+                <div class="empty-state-title">No resumes uploaded yet</div>
+                <div class="empty-state-desc">Upload your first resume to get your ATS score, quality score and job match analysis.</div>
+                <a href="/upload-resume" class="btn-primary-rca">
+                    <i class="bi bi-cloud-upload"></i> Upload Your Resume
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Recommended Jobs -->
+        <div class="rca-card" style="padding:0; overflow:hidden;">
+            <div class="rca-card-header" style="padding:18px 24px;">
+                <span class="rca-card-title">
+                    <i class="bi bi-briefcase me-2" style="color:var(--blue-accent);"></i>
+                    Recommended Jobs
+                </span>
+                <a href="/jobs" class="btn-outline-rca" style="padding:0.35rem 0.9rem; font-size:0.82rem;">
+                    Browse All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            {% if recommended_jobs is defined and recommended_jobs and recommended_jobs|length > 0 %}
+            <div style="padding:0 8px 8px;">
+                {% for job in recommended_jobs %}
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-radius:var(--radius-sm); transition:var(--transition);"
+                     onmouseover="this.style.background='var(--blue-pale)'"
+                     onmouseout="this.style.background='transparent'">
+                    <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0;">
+                        <div style="width:40px; height:40px; background:var(--blue-light); border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i class="bi bi-building" style="color:var(--blue-accent);"></i>
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-weight:700; color:var(--navy); font-size:0.875rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                {{ job.job_title }}
+                            </div>
+                            <div style="font-size:0.775rem; color:var(--gray-500); margin-top:2px;">
+                                {{ job.company_name or '' }}
+                                {% if job.location %}
+                                    <i class="bi bi-geo-alt ms-1" style="color:var(--gray-400);"></i>{{ job.location }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% if job.match_score is defined and job.match_score is not none %}
+                    <span style="font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:20px; white-space:nowrap;
+                        background:{% if job.match_score|float >= 70 %}var(--success-bg){% elif job.match_score|float >= 40 %}var(--warning-bg){% else %}var(--blue-light){% endif %};
+                        color:{% if job.match_score|float >= 70 %}var(--success){% elif job.match_score|float >= 40 %}var(--warning){% else %}var(--blue-accent){% endif %};">
+                        {{ job.match_score }}% match
+                    </span>
+                    {% endif %}
+                    <a href="/jobs/{{ job.id }}" class="btn-outline-rca" style="padding:0.28rem 0.75rem; font-size:0.78rem; flex-shrink:0;">
+                        View
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:36px 24px;">
+                <div class="empty-state-icon"><i class="bi bi-briefcase"></i></div>
+                <div class="empty-state-title">No job recommendations yet</div>
+                <div class="empty-state-desc">Upload a resume first, then browse available jobs to see your match scores.</div>
+                <a href="/jobs" class="btn-outline-rca">
+                    <i class="bi bi-search"></i> Browse Jobs
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+
+        <!-- Score Summary -->
+        <div class="rca-card">
+            <div class="rca-card-header">
+                <span class="rca-card-title">
+                    <i class="bi bi-speedometer2 me-2" style="color:var(--blue-accent);"></i>
+                    Score Summary
+                </span>
+                <a href="/results" style="font-size:0.80rem; color:var(--blue-accent);">Details</a>
+            </div>
+
+            {% if latest_ats is defined and latest_ats is not none %}
+                {% set ats_val = latest_ats | float %}
+                {% set qs_val  = (latest_quality | float) if (latest_quality is defined and latest_quality is not none) else 0 %}
+
+                <!-- ATS Score -->
+                <div style="margin-bottom:18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+                        <span style="font-size:0.82rem; font-weight:600; color:var(--gray-700);">ATS Score</span>
+                        <span style="font-size:0.88rem; font-weight:800;
+                            color:{% if ats_val >= 70 %}var(--success){% elif ats_val >= 40 %}var(--warning){% else %}var(--danger){% endif %};">
+                            {{ ats_val | round(1) }}/100
+                        </span>
+                    </div>
+                    <div class="rca-progress">
+                        <div class="rca-progress-bar {% if ats_val >= 70 %}progress-green{% elif ats_val >= 40 %}progress-orange{% else %}rca-progress-bar{% endif %}"
+                             style="width:{{ ats_val }}%;
+                             {% if ats_val < 40 %}background:var(--danger);{% endif %}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quality Score -->
+                <div style="margin-bottom:18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+                        <span style="font-size:0.82rem; font-weight:600; color:var(--gray-700);">Quality Score</span>
+                        <span style="font-size:0.88rem; font-weight:800;
+                            color:{% if qs_val >= 70 %}var(--success){% elif qs_val >= 40 %}var(--warning){% else %}var(--danger){% endif %};">
+                            {{ qs_val | round(1) }}/100
+                        </span>
+                    </div>
+                    <div class="rca-progress">
+                        <div class="rca-progress-bar {% if qs_val >= 70 %}progress-green{% elif qs_val >= 40 %}progress-orange{% else %}rca-progress-bar{% endif %}"
+                             style="width:{{ qs_val }}%;
+                             {% if qs_val < 40 %}background:var(--danger);{% endif %}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score tip -->
+                <div style="background:var(--blue-pale); border:1px solid var(--blue-mid); border-radius:var(--radius-sm); padding:10px 12px; font-size:0.80rem; color:var(--navy);">
+                    <i class="bi bi-lightbulb-fill me-1" style="color:var(--blue-accent);"></i>
+                    {% if ats_val >= 70 %}
+                        Great ATS score! Your resume is well-optimised for automated screening.
+                    {% elif ats_val >= 40 %}
+                        Your ATS score can be improved. Add more relevant keywords and skills.
+                    {% else %}
+                        Low ATS score. Consider restructuring your resume with clearer sections.
+                    {% endif %}
+                </div>
+
+            {% else %}
+            <div style="text-align:center; padding:24px 0;">
+                <div style="font-size:2.5rem; color:var(--gray-200); margin-bottom:10px;">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+                <div style="font-size:0.875rem; color:var(--gray-400); margin-bottom:16px;">
+                    Upload a resume to see your scores here.
+                </div>
+                <a href="/upload-resume" class="btn-primary-rca" style="font-size:0.82rem; padding:0.45rem 1rem;">
+                    <i class="bi bi-cloud-upload"></i> Upload Now
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="rca-card">
+            <div class="rca-card-header">
+                <span class="rca-card-title">
+                    <i class="bi bi-lightning-charge-fill me-2" style="color:var(--blue-accent);"></i>
+                    Quick Actions
+                </span>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                <a href="/upload-resume" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background:var(--blue-light); color:var(--blue-accent);">
+                        <i class="bi bi-cloud-upload-fill"></i>
+                    </div>
+                    <div>
+                        <div class="quick-action-title">Upload Resume</div>
+                        <div class="quick-action-desc">PDF or DOCX supported</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--gray-300);"></i>
+                </a>
+                <a href="/results" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background:#e0e7ff; color:#4338ca;">
+                        <i class="bi bi-bar-chart-line-fill"></i>
+                    </div>
+                    <div>
+                        <div class="quick-action-title">View My Results</div>
+                        <div class="quick-action-desc">ATS, quality &amp; match scores</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--gray-300);"></i>
+                </a>
+                <a href="/jobs" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background:var(--success-bg); color:var(--success);">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <div>
+                        <div class="quick-action-title">Browse Jobs</div>
+                        <div class="quick-action-desc">Find matching opportunities</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--gray-300);"></i>
+                </a>
+                <a href="/my-applications" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background:var(--warning-bg); color:var(--warning);">
+                        <i class="bi bi-send-fill"></i>
+                    </div>
+                    <div>
+                        <div class="quick-action-title">My Applications</div>
+                        <div class="quick-action-desc">Track application status</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--gray-300);"></i>
+                </a>
+                <a href="/learning-roadmap" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background:#f3e8ff; color:#7c3aed;">
+                        <i class="bi bi-map-fill"></i>
+                    </div>
+                    <div>
+                        <div class="quick-action-title">Learning Roadmap</div>
+                        <div class="quick-action-desc">Close your skill gaps</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--gray-300);"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Account Info -->
+        <div class="rca-card">
+            <div class="rca-card-header">
+                <span class="rca-card-title">
+                    <i class="bi bi-person-circle me-2" style="color:var(--blue-accent);"></i>
+                    Account
+                </span>
+                <a href="/profile" style="font-size:0.80rem; color:var(--blue-accent);">Edit</a>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div style="width:48px; height:48px; background:linear-gradient(135deg,var(--blue-accent),#7c3aed); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:700; color:#fff; flex-shrink:0;">
+                    {{ session.get('full_name', 'U')[0].upper() }}
+                </div>
+                <div>
+                    <div style="font-weight:700; color:var(--navy); font-size:0.92rem;">
+                        {{ session.get('full_name', 'Job Seeker') }}
+                    </div>
+                    <div style="font-size:0.78rem; color:var(--gray-400);">
+                        {{ session.get('email', '') }}
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span class="status-badge status-applied">
+                    <i class="bi bi-person-badge-fill"></i> Job Seeker
+                </span>
+                <span class="status-badge status-shortlisted">
+                    <i class="bi bi-check-circle-fill"></i> Active
+                </span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-100);
+    background: var(--white);
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+}
+.quick-action-btn:hover {
+    background: var(--blue-pale);
+    border-color: var(--blue-mid);
+    transform: translateX(3px);
+    color: inherit;
+}
+.quick-action-icon {
+    width: 38px; height: 38px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+}
+.quick-action-title { font-size: 0.875rem; font-weight: 600; color: var(--navy); line-height: 1.2; }
+.quick-action-desc  { font-size: 0.75rem; color: var(--gray-400); margin-top: 1px; }
+</style>
+{% endblock %}

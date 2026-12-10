@@ -1,0 +1,423 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard{% endblock %}
+{% block active_dashboard %}active{% endblock %}
+
+{% block content %}
+
+<!-- ── Page Header ─────────────────────────────────────────── -->
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <div class="page-breadcrumb">
+                <i class="bi bi-house"></i>
+                <i class="bi bi-chevron-right"></i>
+                <span>Dashboard</span>
+            </div>
+            <h1 class="page-title">
+                Welcome, {{ session.get('full_name', 'Recruiter') }}
+            </h1>
+            <p class="page-subtitle">Here is an overview of your job postings and candidate applications.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/recruiter/jobs" class="btn-outline-rca">
+                <i class="bi bi-briefcase"></i> Manage Jobs
+            </a>
+            <a href="/recruiter/create-job" class="btn-primary-rca">
+                <i class="bi bi-plus-circle-fill"></i> Post a New Job
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ── Stat Cards ──────────────────────────────────────────── -->
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
+
+    <div class="col">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-blue">
+                <i class="bi bi-briefcase-fill"></i>
+            </div>
+            <div>
+                <div class="stat-value">{{ total_jobs if total_jobs is defined else 0 }}</div>
+                <div class="stat-label">Total Jobs Posted</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-navy">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <div class="stat-value">{{ total_applications if total_applications is defined else 0 }}</div>
+                <div class="stat-label">Total Applicants</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-orange">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div>
+                <div class="stat-value">{{ under_review if under_review is defined else 0 }}</div>
+                <div class="stat-label">Under Review</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-green">
+                <i class="bi bi-star-fill"></i>
+            </div>
+            <div>
+                <div class="stat-value">{{ shortlisted if shortlisted is defined else 0 }}</div>
+                <div class="stat-label">Shortlisted</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="stat-card h-100">
+            <div class="stat-icon" style="background:var(--danger-bg); color:var(--danger);">
+                <i class="bi bi-x-circle-fill"></i>
+            </div>
+            <div>
+                <div class="stat-value">{{ rejected if rejected is defined else 0 }}</div>
+                <div class="stat-label">Rejected</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Main Content Row ────────────────────────────────────── -->
+<div class="row g-4">
+
+    <!-- Left Column: Recent Jobs + Recent Applications -->
+    <div class="col-lg-8 d-flex flex-column gap-4">
+
+        <!-- Recent Job Postings -->
+        <div class="rca-card" style="padding:0; overflow:hidden;">
+            <div class="rca-card-header" style="padding:18px 24px; margin-bottom:0;">
+                <span class="rca-card-title">
+                    <i class="bi bi-briefcase me-2" style="color:var(--blue-accent);"></i>
+                    Recent Job Postings
+                </span>
+                <a href="/recruiter/jobs" class="btn-outline-rca" style="padding:0.35rem 0.9rem; font-size:0.82rem;">
+                    Manage All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            {% if jobs and jobs|length > 0 %}
+            <div class="rca-table-wrap" style="border:none; border-radius:0; box-shadow:none;">
+                <div class="table-responsive">
+                    <table class="rca-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Location</th>
+                                <th>Applicants</th>
+                                <th>Posted</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in jobs %}
+                            <tr>
+                                <td style="color:var(--gray-400); font-size:0.80rem;">{{ loop.index }}</td>
+                                <td>
+                                    <div style="font-weight:600; color:var(--navy); font-size:0.88rem;">
+                                        {{ job.job_title }}
+                                    </div>
+                                    {% if job.required_skills %}
+                                    <div style="font-size:0.75rem; color:var(--gray-400); margin-top:2px;">
+                                        {{ job.required_skills[:55] }}{% if job.required_skills|length > 55 %}…{% endif %}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td style="font-size:0.875rem;">{{ job.company_name or '—' }}</td>
+                                <td style="font-size:0.875rem;">
+                                    {% if job.location %}
+                                        <i class="bi bi-geo-alt" style="color:var(--gray-400);"></i>
+                                        {{ job.location }}
+                                    {% else %}
+                                        <span style="color:var(--gray-300);">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="skill-badge skill-neutral">
+                                        <i class="bi bi-people"></i> {{ job.applicant_count or 0 }}
+                                    </span>
+                                </td>
+                                <td style="font-size:0.80rem; color:var(--gray-400); white-space:nowrap;">
+                                    {% if job.created_at %}
+                                        {{ job.created_at.strftime('%d %b %Y') if job.created_at is not string else job.created_at[:10] }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1 flex-nowrap">
+                                        <a href="/recruiter/jobs/{{ job.id }}/candidates"
+                                           class="btn-primary-rca"
+                                           style="padding:0.28rem 0.70rem; font-size:0.78rem; white-space:nowrap;">
+                                            <i class="bi bi-people"></i> Candidates
+                                        </a>
+                                        <a href="/recruiter/jobs/{{ job.id }}/edit"
+                                           class="btn-outline-rca"
+                                           style="padding:0.28rem 0.70rem; font-size:0.78rem; white-space:nowrap;">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="bi bi-briefcase"></i></div>
+                <div class="empty-state-title">No job posts yet</div>
+                <div class="empty-state-desc">Create your first job posting to start receiving candidate applications.</div>
+                <a href="/recruiter/create-job" class="btn-primary-rca">
+                    <i class="bi bi-plus-circle"></i> Post Your First Job
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="rca-card" style="padding:0; overflow:hidden;">
+            <div class="rca-card-header" style="padding:18px 24px; margin-bottom:0;">
+                <span class="rca-card-title">
+                    <i class="bi bi-file-earmark-person me-2" style="color:var(--blue-accent);"></i>
+                    Recent Applications
+                </span>
+                <a href="/recruiter/applicants" class="btn-outline-rca" style="padding:0.35rem 0.9rem; font-size:0.82rem;">
+                    View All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            {% if recent_applications and recent_applications|length > 0 %}
+            <div class="rca-table-wrap" style="border:none; border-radius:0; box-shadow:none;">
+                <div class="table-responsive">
+                    <table class="rca-table">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Job Applied</th>
+                                <th>Match Score</th>
+                                <th>Status</th>
+                                <th>Applied On</th>
+                                <th>Resume</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                            <tr>
+                                <td>
+                                    <div style="font-weight:600; color:var(--navy); font-size:0.88rem;">
+                                        {{ app.candidate_name }}
+                                    </div>
+                                    <div style="font-size:0.75rem; color:var(--gray-400);">
+                                        {{ app.candidate_email }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-weight:600; font-size:0.85rem; color:var(--gray-800);">
+                                        {{ app.job_title }}
+                                    </div>
+                                    <div style="font-size:0.75rem; color:var(--gray-400);">
+                                        {{ app.company_name or '—' }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-weight:700; color:var(--blue-accent);">
+                                        {{ app.match_score if app.match_score is not none else 0 }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if app.status == 'Shortlisted' %}
+                                        <span class="status-badge status-shortlisted">Shortlisted</span>
+                                    {% elif app.status == 'Under Review' %}
+                                        <span class="status-badge status-review">Under Review</span>
+                                    {% elif app.status == 'Rejected' %}
+                                        <span class="status-badge status-rejected">Rejected</span>
+                                    {% else %}
+                                        <span class="status-badge status-applied">Applied</span>
+                                    {% endif %}
+                                </td>
+                                <td style="font-size:0.80rem; color:var(--gray-400); white-space:nowrap;">
+                                    {% if app.applied_at %}
+                                        {{ app.applied_at.strftime('%d %b %Y') if app.applied_at is not string else app.applied_at[:10] }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/recruiter/applications/{{ app.id }}/resume"
+                                       class="btn-outline-rca"
+                                       style="padding:0.26rem 0.65rem; font-size:0.76rem; white-space:nowrap;">
+                                        <i class="bi bi-file-earmark-text"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:36px 24px;">
+                <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+                <div class="empty-state-title">No applications received yet</div>
+                <div class="empty-state-desc">Once candidates apply to your posted jobs, recent applications will appear here.</div>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+
+        <!-- Quick Actions -->
+        <div class="rca-card">
+            <div class="rca-card-header">
+                <span class="rca-card-title">
+                    <i class="bi bi-lightning-charge-fill me-2" style="color:var(--blue-accent);"></i>
+                    Quick Actions
+                </span>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                <a href="/recruiter/create-job" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background:var(--blue-light); color:var(--blue-accent);">
+                        <i class="bi bi-plus-circle-fill"></i>
+                    </div>
+                    <div>
+                        <div class="quick-action-title">Post a New Job</div>
+                        <div class="quick-action-desc">Publish a new opening</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--gray-300);"></i>
+                </a>
+                <a href="/recruiter/jobs" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background:#e0e7ff; color:#4338ca;">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+                    <div>
+                        <div class="quick-action-title">Manage My Jobs</div>
+                        <div class="quick-action-desc">{{ total_jobs if total_jobs is defined else 0 }} active job post(s)</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--gray-300);"></i>
+                </a>
+                <a href="/recruiter/applicants" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background:var(--success-bg); color:var(--success);">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div>
+                        <div class="quick-action-title">View Applicants</div>
+                        <div class="quick-action-desc">{{ total_applications if total_applications is defined else 0 }} total application(s)</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--gray-300);"></i>
+                </a>
+                <a href="/recruiter/screening" class="quick-action-btn">
+                    <div class="quick-action-icon" style="background:var(--warning-bg); color:var(--warning);">
+                        <i class="bi bi-cpu-fill"></i>
+                    </div>
+                    <div>
+                        <div class="quick-action-title">Candidate Screening</div>
+                        <div class="quick-action-desc">Rank applicants by NLP match</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--gray-300);"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Account Info -->
+        <div class="rca-card">
+            <div class="rca-card-header">
+                <span class="rca-card-title">
+                    <i class="bi bi-person-circle me-2" style="color:var(--blue-accent);"></i>
+                    Account
+                </span>
+                <a href="/recruiter/profile" style="font-size:0.80rem; color:var(--blue-accent);">Edit</a>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div style="width:48px; height:48px; background:linear-gradient(135deg,var(--navy),var(--navy-light)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:700; color:#fff; flex-shrink:0;">
+                    {{ session.get('full_name', 'R')[0].upper() }}
+                </div>
+                <div>
+                    <div style="font-weight:700; color:var(--navy); font-size:0.92rem;">
+                        {{ session.get('full_name', 'Recruiter') }}
+                    </div>
+                    <div style="font-size:0.78rem; color:var(--gray-400);">
+                        {{ session.get('email', '') }}
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span class="status-badge status-shortlisted">
+                    <i class="bi bi-briefcase-fill"></i> HR Recruiter
+                </span>
+                <span class="status-badge status-applied">
+                    <i class="bi bi-check-circle-fill"></i> Active
+                </span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-100);
+    background: var(--white);
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+}
+.quick-action-btn:hover {
+    background: var(--blue-pale);
+    border-color: var(--blue-mid);
+    transform: translateX(3px);
+}
+.quick-action-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+.quick-action-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.2;
+}
+.quick-action-desc {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    margin-top: 1px;
+}
+</style>
+{% endblock %}

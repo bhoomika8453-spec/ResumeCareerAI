@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+.env.*
+!.env.example
+
+# Database backups and local data
+*.sql
+*.sql.gz
+*.db
+*.sqlite3
+
+# Uploaded resumes and private files
+uploads/
+static/uploads/
+media/
+
+# IDE and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

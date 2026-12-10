@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Roadmap{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <a href="/jobs" class="btn btn-outline-secondary mb-4">
+        ← Back to Browse Jobs
+    </a>
+
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">
+            Your Personalized Learning Roadmap
+        </h2>
+
+        <p class="text-muted">
+            Learn your missing skills step by step, starting from zero knowledge
+            and progressing towards advanced level.
+        </p>
+    </div>
+
+    {% if missing_skills %}
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-3">
+                    Skills You Need to Learn
+                </h5>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    {% for skill in missing_skills %}
+                        <span class="badge bg-danger p-2">
+                            {{ skill }}
+                        </span>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+        </div>
+
+
+        {% for skill in missing_skills %}
+
+            <div class="card shadow-sm border-0 mb-4">
+
+                <div class="card-header bg-primary text-white p-3">
+                    <h4 class="mb-0">
+                        {{ skill }} Learning Path
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <!-- BEGINNER -->
+
+                    <div class="mb-4">
+
+                        <h5 class="fw-bold text-success">
+                            <i class="bi bi-1-circle-fill me-2"></i>
+                            Beginner Level – Start from Zero
+                        </h5>
+
+                        <p class="text-muted">
+                            Understand the basic concepts and terminology
+                            of {{ skill }}.
+                        </p>
+
+                        <a
+                            href="https://www.youtube.com/results?search_query={{ (skill ~ ' tutorial for beginners from scratch')|urlencode }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline-danger btn-sm">
+
+                            <i class="bi bi-youtube me-2"></i>
+                            Watch Beginner Tutorials
+
+                        </a>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- INTERMEDIATE -->
+
+                    <div class="mb-4">
+
+                        <h5 class="fw-bold text-warning">
+                            <i class="bi bi-2-circle-fill me-2"></i>
+                            Intermediate Level
+                        </h5>
+
+                        <p class="text-muted">
+                            Learn practical concepts and understand how
+                            {{ skill }} is used in real-world applications.
+                        </p>
+
+                        <a
+                            href="https://www.youtube.com/results?search_query={{ (skill ~ ' intermediate tutorial practical examples')|urlencode }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline-danger btn-sm">
+
+                            <i class="bi bi-youtube me-2"></i>
+                            Watch Intermediate Tutorials
+
+                        </a>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- ADVANCED -->
+
+                    <div>
+
+                        <h5 class="fw-bold text-info">
+                            <i class="bi bi-3-circle-fill me-2"></i>
+                            Advanced Level
+                        </h5>
+
+                        <p class="text-muted">
+                            Explore advanced concepts, professional techniques
+                            and industry-level knowledge of {{ skill }}.
+                        </p>
+
+                        <a
+                            href="https://www.youtube.com/results?search_query={{ (skill ~ ' advanced full course real world applications')|urlencode }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline-danger btn-sm">
+
+                            <i class="bi bi-youtube me-2"></i>
+                            Watch Advanced Tutorials
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-warning">
+            No missing skills were received.
+            Please return to Browse Jobs and check your resume match again.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

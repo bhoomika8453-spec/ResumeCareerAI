@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}HR Recruiter Login{% endblock %}
+
+{% block public_content %}
+<div class="auth-page">
+    <div class="auth-left auth-left-recruiter">
+        <div class="auth-brand">
+            <div class="brand-icon"><i class="bi bi-cpu-fill"></i></div>
+            <span class="brand-text">ResumeCareer<span class="brand-accent">AI</span></span>
+        </div>
+        <h2 class="auth-left-title">Welcome Back, Recruiter</h2>
+        <p class="auth-left-sub">Sign in to manage job posts, screen candidates and make data-driven hiring decisions.</p>
+        <div class="auth-features">
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <div class="auth-feature-title">Candidate Ranking</div>
+                    <div class="auth-feature-desc">Auto-ranked by job match score</div>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-bar-chart-steps"></i></div>
+                <div>
+                    <div class="auth-feature-title">Compare Candidates</div>
+                    <div class="auth-feature-desc">Side-by-side skill comparison</div>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-star-fill"></i></div>
+                <div>
+                    <div class="auth-feature-title">Shortlist &amp; Hire</div>
+                    <div class="auth-feature-desc">Manage application status easily</div>
+                </div>
+            </div>
+        </div>
+        <div class="auth-role-badge recruiter-badge">
+            <i class="bi bi-briefcase-fill"></i> HR Recruiter Portal
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <div class="auth-role-icon recruiter-icon"><i class="bi bi-briefcase-fill"></i></div>
+                <h1 class="auth-title">HR Recruiter Login</h1>
+                <p class="auth-subtitle">Sign in to your recruiter account</p>
+            </div>
+
+            <div id="loginAlert" class="auth-alert" style="display:none;"></div>
+
+            <form id="loginForm" novalidate>
+                <div class="rca-form-group">
+                    <label class="rca-label">Email Address <span class="required">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-envelope input-icon"></i>
+                        <input type="email" id="loginEmail" class="rca-input" placeholder="recruiter@company.com" required>
+                    </div>
+                </div>
+
+                <div class="rca-form-group">
+                    <label class="rca-label">Password <span class="required">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input type="password" id="loginPassword" class="rca-input" placeholder="Enter your password" required>
+                        <button type="button" class="input-eye-btn" onclick="togglePass('loginPassword', this)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-form-row">
+                    <a href="/forgot-password" class="auth-forgot">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn-auth-submit recruiter-btn" id="loginBtn">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In as HR Recruiter
+                </button>
+            </form>
+
+            <div class="auth-divider"><span>or</span></div>
+
+            <a href="/login/job-seeker" class="btn-auth-alt">
+                <i class="bi bi-person-badge"></i> Sign in as Job Seeker instead
+            </a>
+
+            <p class="auth-switch">
+                Don't have an account? <a href="/register">Create one free</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePass(id, btn) {
+    const input = document.getElementById(id);
+    const icon  = btn.querySelector('i');
+    input.type  = input.type === 'password' ? 'text' : 'password';
+    icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn   = document.getElementById('loginBtn');
+    const alert = document.getElementById('loginAlert');
+    const email    = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    alert.style.display = 'none';
+
+    if (!email || !password) {
+        alert.style.display = 'block';
+        alert.className = 'auth-alert auth-alert-danger';
+        alert.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> Please enter your email and password.';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Signing in...';
+
+    try {
+        const res  = await fetch('/login-session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, role: 'recruiter' })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            alert.style.display = 'block';
+            alert.className = 'auth-alert auth-alert-success';
+            alert.innerHTML = '<i class="bi bi-check-circle-fill"></i> ' + data.message + ' Redirecting...';
+            setTimeout(() => window.location.href = data.redirect_url, 800);
+        } else {
+            alert.style.display = 'block';
+            alert.className = 'auth-alert auth-alert-danger';
+            alert.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> ' + data.message;
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Sign In as HR Recruiter';
+        }
+    } catch(err) {
+        alert.style.display = 'block';
+        alert.className = 'auth-alert auth-alert-danger';
+        alert.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> Connection error. Please try again.';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Sign In as HR Recruiter';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Job Candidates - {{ job.job_title }}{% endblock %}
+{% block active_manage_jobs %}active{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <div class="page-breadcrumb">
+                <a href="/recruiter/dashboard"><i class="bi bi-house"></i></a>
+                <i class="bi bi-chevron-right"></i>
+                <a href="/recruiter/jobs">Manage Jobs</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>Candidates</span>
+            </div>
+            <h1 class="page-title">{{ job.job_title }}</h1>
+            <p class="page-subtitle">
+                {{ job.company_name or 'Company' }}
+                {% if job.location %} &middot; <i class="bi bi-geo-alt"></i> {{ job.location }}{% endif %}
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <form method="POST" action="/recruiter/jobs/{{ job.id }}/screen" style="margin:0;">
+                <input type="hidden" name="next" value="candidates">
+                <button type="submit" class="btn-outline-rca">
+                    <i class="bi bi-arrow-repeat"></i> Refresh NLP Scores
+                </button>
+            </form>
+            <a href="/recruiter/jobs/{{ job.id }}/edit" class="btn-outline-rca">
+                <i class="bi bi-pencil"></i> Edit Job
+            </a>
+            <a href="/recruiter/jobs" class="btn-primary-rca">
+                <i class="bi bi-arrow-left"></i> Back to Jobs
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Job Overview & Filter -->
+<div class="rca-card mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-lg-8">
+            <div class="rca-label mb-2">Required Skills</div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if job.required_skills %}
+                    {% for skill in job.required_skills.split(',') %}
+                        {% if skill.strip() %}
+                        <span class="skill-badge skill-neutral">{{ skill.strip() }}</span>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <span class="text-muted small">No required skills specified.</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <form method="GET" action="/recruiter/jobs/{{ job.id }}/candidates" class="d-flex gap-2 align-items-center">
+                <select name="status" class="rca-select" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    {% for st in allowed_statuses %}
+                    <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+                {% if selected_status %}
+                <a href="/recruiter/jobs/{{ job.id }}/candidates" class="btn-outline-rca" style="white-space:nowrap;">Reset</a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Candidates Table -->
+<div class="rca-card" style="padding:0; overflow:hidden;">
+    <div class="rca-card-header" style="padding:18px 24px; margin-bottom:0;">
+        <span class="rca-card-title">
+            <i class="bi bi-people-fill me-2" style="color:var(--blue-accent);"></i>
+            Applicants for This Job
+            <span class="badge bg-light text-dark border ms-2">{{ applications|length }}</span>
+        </span>
+    </div>
+
+    {% if applications and applications|length > 0 %}
+    <div class="rca-table-wrap" style="border:none; border-radius:0; box-shadow:none;">
+        <div class="table-responsive">
+            <table class="rca-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Candidate</th>
+                        <th>Application Date</th>
+                        <th>Match Score</th>
+                        <th>Predicted Category</th>
+                        <th>Matched Skills</th>
+                        <th>Missing Skills</th>
+                        <th>Status</th>
+                        <th>Resume</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    {% set score = (app.effective_match_score or 0) | float %}
+                    <tr>
+                        <td>
+                            {% if app.rank == 1 and score > 0 %}
+                                <span class="badge bg-warning text-dark px-2 py-1">
+                                    <i class="bi bi-trophy-fill"></i> #1
+                                </span>
+                            {% else %}
+                                <span class="badge bg-light text-dark border px-2 py-1">#{{ app.rank or loop.index }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="font-weight:700; color:var(--navy); font-size:0.88rem;">
+                                {{ app.candidate_name }}
+                            </div>
+                            <div style="font-size:0.76rem; color:var(--gray-500);">
+                                {{ app.candidate_email }}
+                            </div>
+                        </td>
+                        <td style="font-size:0.80rem; color:var(--gray-400); white-space:nowrap;">
+                            {% if app.applied_at %}
+                                {{ app.applied_at.strftime('%d %b %Y') if app.applied_at is not string else app.applied_at[:10] }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if app.is_resume_readable %}
+                                <span style="font-weight:700; font-size:0.9rem;
+                                    color:{% if score >= 70 %}var(--success){% elif score >= 40 %}var(--warning){% else %}var(--danger){% endif %};">
+                                    {{ score | round(2) }}%
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-rejected">Unreadable / Missing</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if app.predicted_category %}
+                                <span class="skill-badge skill-neutral">{{ app.predicted_category }}</span>
+                            {% else %}
+                                <span class="text-muted small">Model not trained</span>
+                            {% endif %}
+                        </td>
+                        <td style="min-width:150px;">
+                            {% if app.matched_skills %}
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for skill in app.matched_skills %}
+                                <span class="skill-badge skill-matched" style="padding:2px 7px; font-size:0.70rem;">
+                                    {{ skill }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span style="font-size:0.78rem; color:var(--gray-400);">None detected</span>
+                            {% endif %}
+                        </td>
+                        <td style="min-width:150px;">
+                            {% if app.missing_skills %}
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for skill in app.missing_skills %}
+                                <span class="skill-badge skill-missing" style="padding:2px 7px; font-size:0.70rem;">
+                                    {{ skill }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span style="font-size:0.78rem; color:var(--gray-400);">None</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="mb-1">
+                                {% if app.status == 'Shortlisted' %}
+                                    <span class="status-badge status-shortlisted">Shortlisted</span>
+                                {% elif app.status == 'Under Review' %}
+                                    <span class="status-badge status-review">Under Review</span>
+                                {% elif app.status == 'Rejected' %}
+                                    <span class="status-badge status-rejected">Rejected</span>
+                                {% else %}
+                                    <span class="status-badge status-applied">Applied</span>
+                                {% endif %}
+                            </div>
+                            <form method="POST" action="/recruiter/applications/{{ app.id }}/status" class="d-flex gap-1 align-items-center" style="margin:0;">
+                                <input type="hidden" name="next" value="/recruiter/jobs/{{ job.id }}/candidates{% if selected_status %}?status={{ selected_status|urlencode }}{% endif %}">
+                                <select name="status" class="form-select form-select-sm" style="min-width:125px; font-size:0.76rem;">
+                                    {% for st in allowed_statuses %}
+                                    <option value="{{ st }}" {% if app.status == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary" style="font-size:0.74rem; padding:0.2rem 0.45rem;">Save</button>
+                            </form>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1 flex-nowrap">
+                                <a href="/recruiter/applications/{{ app.id }}/resume"
+                                   class="btn-outline-rca"
+                                   style="padding:0.28rem 0.70rem; font-size:0.78rem; white-space:nowrap;">
+                                    <i class="bi bi-file-earmark-text"></i> View
+                                </a>
+                                {% if app.has_resume_file %}
+                                <a href="/recruiter/applications/{{ app.id }}/resume?download=1"
+                                   class="btn-primary-rca"
+                                   style="padding:0.28rem 0.65rem; font-size:0.78rem;"
+                                   title="Download {{ app.resume_file_name }}">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-person-x"></i></div>
+        <div class="empty-state-title">
+            {{ 'No applicants match this status' if selected_status else 'No candidates have applied yet' }}
+        </div>
+        <div class="empty-state-desc">
+            {{ 'Try clearing the status filter to view all applicants for this job.' if selected_status else 'Once job seekers apply to this position, their profiles, match scores, and resumes will appear here.' }}
+        </div>
+        {% if selected_status %}
+        <a href="/recruiter/jobs/{{ job.id }}/candidates" class="btn-outline-rca me-2">Show All</a>
+        {% endif %}
+        <a href="/recruiter/jobs" class="btn-primary-rca">Back to Manage Jobs</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

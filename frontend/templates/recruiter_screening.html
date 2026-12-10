@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Candidate Screening &amp; Ranking{% endblock %}
+{% block active_screening %}active{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <div class="page-breadcrumb">
+                <a href="/recruiter/dashboard"><i class="bi bi-house"></i></a>
+                <i class="bi bi-chevron-right"></i>
+                <span>Candidate Screening</span>
+            </div>
+            <h1 class="page-title">NLP Candidate Screening &amp; Ranking</h1>
+            <p class="page-subtitle">Rank applicants per job using TF-IDF vectorization, cosine similarity, and skill-gap analysis.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/recruiter/svm-model" class="btn-outline-rca">
+                <i class="bi bi-diagram-3"></i> SVM Model &amp; Metrics
+            </a>
+            {% if selected_job %}
+            <a href="/recruiter/jobs/{{ selected_job.id }}/candidates" class="btn-outline-rca">
+                <i class="bi bi-people"></i> Job Candidates View
+            </a>
+            <form method="POST" action="/recruiter/jobs/{{ selected_job.id }}/screen" style="margin:0;">
+                <input type="hidden" name="next" value="screening">
+                <button type="submit" class="btn-primary-rca">
+                    <i class="bi bi-arrow-repeat"></i> Recalculate NLP Scores
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if svm_status is defined %}
+<div class="alert {{ 'alert-light border' if svm_status.available else 'alert-info' }} d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="small">
+        <strong><i class="bi bi-info-circle me-1"></i>Scoring Separation:</strong>
+        <strong>Match Score (%)</strong> measures resume-to-job TF-IDF cosine similarity.
+        <strong>Predicted Category (SVM)</strong> is an independent LinearSVC domain prediction
+        {% if svm_status.available and svm_status.metadata %}
+            (Test Accuracy: {{ (svm_status.metadata.metrics.accuracy * 100) | round(2) }}%).
+        {% else %}
+            — <em>Model not trained yet; supply a labelled dataset to enable category predictions.</em>
+        {% endif %}
+    </div>
+    <a href="/recruiter/svm-model" class="btn btn-sm btn-outline-primary">
+        {{ 'View SVM Metrics' if svm_status.available else 'Configure / Train SVM' }}
+    </a>
+</div>
+{% endif %}
+
+{% if recruiter_jobs and recruiter_jobs|length > 0 %}
+
+<!-- Job Selector -->
+<div class="rca-card mb-4" style="padding:16px 20px;">
+    <form method="GET" action="/recruiter/screening" class="row g-2 align-items-end">
+        <div class="col-md-9">
+            <label for="job_id" class="rca-label mb-1">Select Job Posting to Rank Candidates</label>
+            <select name="job_id" id="job_id" class="rca-select" onchange="this.form.submit()">
+                {% for job in recruiter_jobs %}
+                <option value="{{ job.id }}" {% if selected_job and selected_job.id == job.id %}selected{% endif %}>
+                    {{ job.job_title }} — {{ job.company_name or 'Company' }} ({{ job.applicant_count }} applicant{{ '' if job.applicant_count == 1 else 's' }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn-primary-rca w-100 justify-content-center">
+                <i class="bi bi-bar-chart-line"></i> Load Rankings
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if selected_job %}
+<!-- Summary Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-navy"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="stat-value">{{ screening_stats.total }}</div>
+                <div class="stat-label">Total Applicants</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-blue"><i class="bi bi-file-earmark-check-fill"></i></div>
+            <div>
+                <div class="stat-value">{{ screening_stats.readable }}</div>
+                <div class="stat-label">Readable Resumes</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-green"><i class="bi bi-trophy-fill"></i></div>
+            <div>
+                <div class="stat-value">{{ screening_stats.top_score }}%</div>
+                <div class="stat-label">Top Match Score</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-orange"><i class="bi bi-graph-up"></i></div>
+            <div>
+                <div class="stat-value">{{ screening_stats.avg_score }}%</div>
+                <div class="stat-label">Average Match</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ranked Candidates Table -->
+<div class="rca-card" style="padding:0; overflow:hidden;">
+    <div class="rca-card-header" style="padding:18px 24px; margin-bottom:0;">
+        <span class="rca-card-title">
+            <i class="bi bi-award-fill me-2" style="color:var(--blue-accent);"></i>
+            Ranked Candidates for {{ selected_job.job_title }}
+        </span>
+        <span style="font-size:0.80rem; color:var(--gray-500);">Sorted highest to lowest TF-IDF match</span>
+    </div>
+
+    {% if ranked_candidates and ranked_candidates|length > 0 %}
+    <div class="rca-table-wrap" style="border:none; border-radius:0; box-shadow:none;">
+        <div class="table-responsive">
+            <table class="rca-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Candidate</th>
+                        <th>Match Score (TF-IDF)</th>
+                        <th>Predicted Category (SVM)</th>
+                        <th>Matched Skills</th>
+                        <th>Missing Skills</th>
+                        <th>Status</th>
+                        <th>Resume</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in ranked_candidates %}
+                    {% set score = (app.effective_match_score or 0) | float %}
+                    <tr>
+                        <td>
+                            {% if app.rank == 1 and score > 0 %}
+                                <span class="badge bg-warning text-dark px-2 py-1">
+                                    <i class="bi bi-trophy-fill"></i> #1
+                                </span>
+                            {% else %}
+                                <span class="badge bg-light text-dark border px-2 py-1">#{{ app.rank }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="font-weight:700; color:var(--navy); font-size:0.88rem;">
+                                {{ app.candidate_name }}
+                            </div>
+                            <div style="font-size:0.76rem; color:var(--gray-500);">
+                                {{ app.candidate_email }}
+                            </div>
+                        </td>
+                        <td style="min-width:140px;">
+                            {% if app.is_resume_readable %}
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <strong style="font-size:0.92rem;
+                                        color:{% if score >= 70 %}var(--success){% elif score >= 40 %}var(--warning){% else %}var(--danger){% endif %};">
+                                        {{ score | round(2) }}%
+                                    </strong>
+                                </div>
+                                <div class="rca-progress" style="height:6px;">
+                                    <div class="rca-progress-bar {% if score >= 70 %}progress-green{% elif score >= 40 %}progress-orange{% else %}progress-blue{% endif %}"
+                                         style="width:{{ [score, 100]|min }}%;"></div>
+                                </div>
+                            {% else %}
+                                <span class="status-badge status-rejected" title="Resume text could not be read">
+                                    Unreadable / Missing
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if app.predicted_category %}
+                                <span class="skill-badge skill-neutral">
+                                    <i class="bi bi-tag-fill"></i> {{ app.predicted_category }}
+                                </span>
+                            {% elif app.svm_status == 'unreadable_resume' %}
+                                <span class="text-muted small">Resume unreadable</span>
+                            {% else %}
+                                <span class="text-muted small">Model not trained</span>
+                            {% endif %}
+                        </td>
+                        <td style="min-width:160px;">
+                            {% if app.matched_skills %}
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for skill in app.matched_skills %}
+                                <span class="skill-badge skill-matched" style="padding:2px 7px; font-size:0.70rem;">
+                                    {{ skill }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span style="font-size:0.78rem; color:var(--gray-400);">None</span>
+                            {% endif %}
+                        </td>
+                        <td style="min-width:160px;">
+                            {% if app.missing_skills %}
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for skill in app.missing_skills %}
+                                <span class="skill-badge skill-missing" style="padding:2px 7px; font-size:0.70rem;">
+                                    {{ skill }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span style="font-size:0.78rem; color:var(--gray-400);">None</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="mb-1">
+                                {% if app.status == 'Shortlisted' %}
+                                    <span class="status-badge status-shortlisted">Shortlisted</span>
+                                {% elif app.status == 'Under Review' %}
+                                    <span class="status-badge status-review">Under Review</span>
+                                {% elif app.status == 'Rejected' %}
+                                    <span class="status-badge status-rejected">Rejected</span>
+                                {% else %}
+                                    <span class="status-badge status-applied">Applied</span>
+                                {% endif %}
+                            </div>
+                            <form method="POST" action="/recruiter/applications/{{ app.id }}/status" class="d-flex gap-1 align-items-center" style="margin:0;">
+                                <input type="hidden" name="next" value="/recruiter/screening?job_id={{ selected_job.id }}">
+                                <select name="status" class="form-select form-select-sm" style="min-width:125px; font-size:0.76rem;">
+                                    {% for st in ['Applied', 'Under Review', 'Shortlisted', 'Rejected'] %}
+                                    <option value="{{ st }}" {% if app.status == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary" style="font-size:0.74rem; padding:0.2rem 0.45rem;">Save</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a href="/recruiter/applications/{{ app.id }}/resume"
+                               class="btn-outline-rca"
+                               style="padding:0.28rem 0.70rem; font-size:0.78rem; white-space:nowrap;">
+                                <i class="bi bi-file-earmark-text"></i> Inspect
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-person-lines-fill"></i></div>
+        <div class="empty-state-title">No candidates to rank for this job yet</div>
+        <div class="empty-state-desc">Once candidates apply to <strong>{{ selected_job.job_title }}</strong>, they will be scored and ranked automatically here.</div>
+        <a href="/recruiter/jobs" class="btn-outline-rca">Manage Jobs</a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="rca-card">
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-briefcase"></i></div>
+        <div class="empty-state-title">No jobs posted yet</div>
+        <div class="empty-state-desc">Post a job first so candidates can apply and be ranked by NLP similarity.</div>
+        <a href="/recruiter/create-job" class="btn-primary-rca">
+            <i class="bi bi-plus-circle"></i> Post a Job
+        </a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
