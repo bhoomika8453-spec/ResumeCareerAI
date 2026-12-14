@@ -4,3 +4,4 @@ PyMuPDF
 python-docx
 spacy
 scikit-learn
+gunicorn
